@@ -1,0 +1,39 @@
+<svg width="220" height="260" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1b2d"/>
+      <stop offset="1" stop-color="#152a47"/>
+    </linearGradient>
+    <linearGradient id="gVisor" x1="0" x2="1">
+      <stop offset="0" stop-color="#7fb6ff"/>
+      <stop offset="1" stop-color="#9fe0ff"/>
+    </linearGradient>
+    <linearGradient id="gPlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2b47"/>
+      <stop offset="1" stop-color="#0f1d34"/>
+    </linearGradient>
+    <style>
+      .stroke { stroke: #1a2333; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="100%" height="100%" fill="none"/>
+
+  <path class="stroke" fill="url(#gBody)" d="M50,90 a60,55 0 0 1 120,20 v34 H50 Z"/>
+  <rect x="66" y="76" width="88" height="28" rx="14" class="stroke" fill="url(#gVisor)"/>
+  <path d="M74,84 q20,-10 40,0" stroke="#cfe8ff" stroke-width="3" fill="none" opacity="0.55"/>
+
+  <rect x="56" y="118" width="108" height="10" rx="5" fill="#1d2f4f" stroke="#2a3e62" stroke-width="2" opacity="0.9"/>
+
+  <path class="stroke" fill="url(#gBody)" d="M50,120 q60,30 120,0 v60 q0,28 -26,40 q-34,16 -68,0 q-26,-12 -26,-40 Z"/>
+  <rect x="82" y="146" width="56" height="34" rx="8" class="stroke" fill="url(#gPlate)"/>
+  <circle cx="94" cy="163" r="4" fill="#7fb6ff"/>
+  <rect x="106" y="155" width="24" height="8" rx="4" fill="#2a436c"/>
+
+  <rect x="44" y="130" width="20" height="28" rx="8" fill="#14243e" stroke="#223454" stroke-width="3" opacity="0.9"/>
+  <rect x="156" y="130" width="20" height="28" rx="8" fill="#14243e" stroke="#223454" stroke-width="3" opacity="0.9"/>
+
+  <rect x="70" y="182" width="80" height="10" rx="5" fill="#203455" opacity="0.9"/>
+
+  <ellipse cx="110" cy="250" rx="40" ry="6" fill="#000" opacity="0.08"/>
+</svg>

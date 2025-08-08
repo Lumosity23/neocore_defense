@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoCore Defense - Maquette</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="ui" style="display:none">
+      <span id="credits">0</span>
+      <span id="wave">0</span>
+      <span id="waveTimer">Préparation</span>
+    </div>
+
+    <div class="base-health-bar-container" id="baseHealth">
+      <div class="base-health-bar-fill" id="baseHealthFill"></div>
+      <div class="base-health-bar-text" id="baseHealthText">100%</div>
+    </div>
+
+    <div id="bigWaveTimerOverlay">
+      <div id="bigWaveTimerText">Prochaine vague</div>
+      <div id="bigWaveCountdown">10</div>
+    </div>
+
+    <div id="waveStatusOverlay">
+      <div id="waveStatusText">VAGUE EN COURS</div>
+    </div>
+
+
+    <div id="gameControls">
+      <button class="btn" id="btnPause">Pause</button>
+    </div>
+
+    <div id="pauseOverlay" class="overlay-menu" style="display:none;">
+      <div>
+        <div class="title">Pause</div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button class="btn" id="btnResume">Reprendre</button>
+          <button class="btn" id="btnRestart">Relancer</button>
+          <button class="btn" id="btnQuit">Quitter</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirmOverlay" class="overlay-menu" style="display:none;">
+      <div>
+        <div class="title">Confirmation</div>
+        <div class="subtitle" id="confirmMessage">Relancer la partie ?</div>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+          <button class="btn" id="confirmYes">Oui</button>
+          <button class="btn" id="confirmNo">Non</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="instructions" class="ui-panel">
+      <div><strong>Contrôles</strong></div>
+      <div>Click: placer bloc (mode build)</div>
+      <div>1: Bloc mur • 2: Turret dummy</div>
+      <div>B: Ouvrir panneau build</div>
+      <div>G: Toggle grille</div>
+    </div>
+
+    <div id="buildPanel" class="ui-panel">
+      <div class="panel-title">Construction</div>
+      <div id="buildItemsContainer">
+        <div class="build-item" data-item="wall">
+          <div class="build-item-icon"></div>
+          <div class="build-item-details">
+            <div class="build-item-name">Mur</div>
+            <div class="build-item-cost">Coût: 5</div>
+          </div>
+        </div>
+        <div class="build-item" data-item="turret">
+          <div class="build-item-icon"></div>
+          <div class="build-item-details">
+            <div class="build-item-name">Tourelle (dummy)</div>
+            <div class="build-item-cost">Coût: 10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="notificationContainer"></div>
+
+    <div id="gameScreenBorderEffect" style="display:none; position:fixed; inset:0; border:0 solid transparent; pointer-events:none; z-index:80;"></div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

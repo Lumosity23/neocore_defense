@@ -1,0 +1,470 @@
+/* style.css */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body, html {
+    width: 100%; height: 100%; font-family: 'Roboto Mono', monospace;
+    background: #0a0a10; color: #b0c0d0; overflow: hidden;
+}
+#gameContainer { position: relative; width: 100vw; height: 100vh; background-color: #101015; }
+#gameCanvas { display: block; width: 100%; height: 100%; background-color: #101018; cursor: crosshair; position: absolute; top: 0; left: 0; z-index: 1; }
+
+.overlay-menu {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 22, 0.94); backdrop-filter: blur(6px);
+    display: none; flex-direction: column; justify-content: center;
+    align-items: center; z-index: 100; text-align: center; padding: 20px;
+    animation: fadeInOverlay 0.4s ease-out forwards;
+}
+@keyframes fadeInOverlay { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: scale(1); } }
+#menu { display: flex; }
+
+.title-slide { transition: transform 2000ms cubic-bezier(.2,.8,.2,1), top 2000ms cubic-bezier(.2,.8,.2,1), opacity 2000ms ease, filter 2000ms ease; }
+.title-slide.enter { transform: translateY(0); opacity: 1; filter: blur(0px); }
+.title-slide.leave { transform: translateY(16px); opacity: 0.85; filter: blur(1px); }
+
+.title {
+    font-family: 'Orbitron', monospace; font-size: 38px; font-weight: 700;
+    margin-bottom: 20px; color: #c8d8ff;
+    text-shadow: 0 0 10px rgba(150, 180, 255, 0.2);
+    letter-spacing: 2px; text-transform: uppercase;
+    white-space: nowrap;
+}
+#gameOver .title { font-size: 60px; color: #d86070; text-shadow: 0 0 12px rgba(216, 96, 112, 0.4); }
+.subtitle { font-size: 15px; margin-bottom: 30px; color: #90a8c8; max-width: 480px; line-height: 1.6; }
+.score { font-size: 28px; margin: 15px 0; color: #e0e8f8; }
+
+.btn {
+    font-family: 'Orbitron', monospace; padding: 11px 25px; background: transparent;
+    border: 2px solid rgba(0, 221, 255, 0.55); color: #00ddff;
+    border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer;
+    margin: 8px; transition: all 0.2s ease-out; letter-spacing: 1.5px;
+    text-transform: uppercase; box-shadow: 0 0 6px rgba(0, 221, 255, 0.25);
+    position: relative; overflow: hidden;
+}
+.btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(0, 221, 255, 0.15), transparent); transition: left 0.4s ease-out; }
+.btn:hover::before, .btn:focus::before { left: 100%; }
+.btn:hover, .btn:focus { border-color: #33ffff; background: rgba(0, 221, 255, 0.08); color: #ffffff; box-shadow: 0 0 12px rgba(0, 221, 255, 0.6), 0 0 22px rgba(0, 221, 255, 0.4), inset 0 0 8px rgba(0, 221, 255, 0.2); transform: translateY(-2px) scale(1.03); outline: none; }
+.btn:active { transform: translateY(0px) scale(1); box-shadow: 0 0 4px rgba(0, 221, 255, 0.5), inset 0 0 12px rgba(0, 221, 255, 0.4); }
+.btn:disabled { border-color: rgba(80, 100, 120, 0.4); color: #506070; background: rgba(25, 35, 50, 0.4); box-shadow: none; cursor: not-allowed; transform: none; }
+.btn:disabled::before { display: none; }
+
+.ui-panel {
+    position: absolute; color: #a8b8d0; font-size: 12px;
+    background: rgba(15, 18, 28, 0.9); padding: 10px 12px;
+    border: 1px solid rgba(60, 80, 110, 0.6); border-radius: 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25); backdrop-filter: blur(4px);
+    z-index: 10; /* Au-dessus du canvas */
+}
+#ui { top: 10px; left: 10px; min-width: 220px; }
+#ui .rule { margin: 4px 0; padding: 4px 0; border-bottom: 1px solid rgba(60, 80, 110, 0.3); font-size: 12px; }
+#ui .rule:last-child { border-bottom: none; }
+#ui .rule strong { color: #b0c8e8; font-weight: 500; }
+#ui .rule span { color: #d8e2f8; font-weight: bold; }
+#ui #waveTimer { font-weight:bold; transition: color 0.3s ease; }
+
+.enemy-health {
+  font-family: 'Orbitron', monospace;
+  font-size: 8px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+}
+
+#instructions { bottom: 10px; left: 10px; max-width: 270px; font-size: 11px; }
+#instructions strong { color: #b0c8e8; }
+
+/* Grand Timer Central */
+#bigWaveTimerOverlay {
+    position: fixed; /* Fixe par rapport à la fenêtre */
+    top: 0; /* Commence en haut */
+    left: 0;
+    width: 100%;
+    /*height: 100%;  /* On ne veut plus qu'il prenne toute la hauteur */
+    padding-top: 5%; /* Espace depuis le haut de l'écran */
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    /* justify-content: center; NON, on veut qu'il soit en haut */
+    /* background: rgba(10, 10, 18, 0.75); */ /* Suppression du fond plein écran */
+    background: none; /* Pas de fond pour l'overlay lui-même */
+    z-index: 90;
+    pointer-events: none;
+    animation: fadeInOverlay 0.3s ease-out forwards;
+}
+
+#bigWaveTimerText {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    color: #a0c0ff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    background-color: rgba(10, 15, 25, 0.6);
+    padding: 4px 12px;
+    border-radius: 4px;
+}
+
+#bigWaveCountdown {
+    font-family: 'Orbitron', monospace;
+    font-size: 36px;
+    font-weight: 900;
+    color: #00ffdd;
+    text-shadow: 0 0 6px #00ffdd, 0 0 14px rgba(0, 255, 221, 0.5);
+    line-height: 1;
+    transition: transform 0.2s ease-out, font-size 0.2s ease-out;
+}
+
+.big-countdown-emphasis #bigWaveCountdown {
+    font-size: 80px;
+    transform: scale(1.05);
+}
+
+/* Style pour le message "VAGUE EN COURS !" */
+#ui #waveTimer.wave-in-progress-text {
+    color: #ff8888; /* Juste un rouge discret pour indiquer que la vague est en cours */
+    text-shadow: none;
+    animation: none; /* Pas de clignotement */
+    font-weight: normal;
+}
+
+#ui #waveTimer.wave-in-progress-text { /* Assure-toi que ce style est bien appliqué */
+    color: #ff4466 !important; /* Rouge néon, !important pour forcer si conflit */
+    text-shadow: 0 0 5px #ff4466, 0 0 10px rgba(255, 68, 102, 0.7);
+    animation: leichtePulseRed 1.5s infinite alternate;
+    font-size: 13px; /* Un peu plus grand pour être visible */
+    font-weight: bold;
+}
+
+@keyframes leichtePulseRed { /* Peut rester le même */
+    from { opacity: 0.7; transform: scale(1); }
+    to   { opacity: 1; transform: scale(1.02); }
+}
+
+/* Classes pour les différents états de la bordure */
+#gameScreenBorderEffect.wave-starting { /* Bleu pour anticipation de vague */
+    display: block !important;
+    border-width: 10px; /* Épaisseur de la bordure */
+    border-color: rgba(0, 190, 255, 0.7); /* Bleu néon */
+    box-shadow: inset 0 0 15px rgba(0, 190, 255, 0.5),
+                inset 0 0 30px rgba(0, 120, 200, 0.3);
+    animation: pulseBlueBorder 1.5s infinite alternate;
+}
+
+#gameScreenBorderEffect.boss-active {
+    display: block !important; border-width: 10px;
+    border-color: rgba(200, 30, 50, 0.7); /* Rouge plus sombre pour boss */
+    box-shadow: inset 0 0 18px rgba(200, 30, 50, 0.5), inset 0 0 35px rgba(180, 20, 30, 0.3);
+    animation: pulseRedBorder 1.2s infinite alternate; /* Pulsation plus lente pour boss */
+}
+
+#gameScreenBorderEffect.player-damage { /* Rouge pour dégâts subis par le noyau/joueur */
+    display: block !important;
+    border-width: 15px; /* Plus épais pour impact */
+    border-color: rgba(255, 0, 0, 0.9);
+    box-shadow: inset 0 0 25px rgba(255, 0, 0, 0.7),
+                inset 0 0 50px rgba(200, 0, 0, 0.5);
+    animation: flashRedDamage 0.5s ease-out; /* Animation courte de flash */
+}
+
+@keyframes pulseBlueBorder {
+    from { box-shadow: inset 0 0 10px rgba(0, 190, 255, 0.4), inset 0 0 20px rgba(0, 120, 200, 0.2); border-width: 8px;}
+    to   { box-shadow: inset 0 0 20px rgba(0, 190, 255, 0.6), inset 0 0 40px rgba(0, 120, 200, 0.4); border-width: 12px;}
+}
+@keyframes pulseRedBorder {
+    from { box-shadow: inset 0 0 15px rgba(255, 50, 80, 0.5), inset 0 0 30px rgba(200, 30, 50, 0.3); border-width: 10px; }
+    to   { box-shadow: inset 0 0 25px rgba(255, 50, 80, 0.7), inset 0 0 50px rgba(200, 30, 50, 0.5); border-width: 14px; }
+}
+@keyframes flashRedDamage { /* Pour un flash rapide quand on prend des dégâts */
+    0%   { border-width: 15px; opacity: 1; border-color: rgba(255,0,0,0.9); box-shadow: inset 0 0 25px rgba(255,0,0,0.7); }
+    50%  { border-width: 10px; opacity: 0.7; border-color: rgba(255,80,80,0.5); box-shadow: inset 0 0 15px rgba(255,80,80,0.4); }
+    100% { border-width: 0px; opacity: 0; border-color: transparent; box-shadow: none; } /* Disparaît */
+}
+
+#waveStatusOverlay {
+    position: fixed;
+    top: 160px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    padding: 20px 40px;
+    background: rgba(200, 50, 50, 0.1);
+    border: 1px solid rgba(255, 80, 80, 0.3);
+    border-radius: 10px;
+    z-index: 95;
+    pointer-events: none;
+    animation: fadeInOverlay 0.3s ease-out forwards;
+}
+
+#waveStatusText {
+    font-family: 'Orbitron', monospace;
+    font-size: 38px; /* Ajuster si besoin */
+    font-weight: 700;
+    color: #ff5068; /* Rouge néon pour le texte */
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    text-shadow: 0 0 6px #ff5068, 0 0 12px rgba(255, 80, 104, 0.6);
+}
+
+/* Animation pour faire apparaître puis disparaître le message */
+@keyframes fadeInThenOutWaveStatus {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } /* Départ */
+    15%  { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } /* Apparition rapide et léger rebond */
+    25%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }   /* Stabilisation */
+    85%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }   /* Reste visible */
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); display: none; } /* Disparition */
+}
+
+/* L'effet de bordure d'écran (flash au début de vague) */
+#gameScreenBorderEffect.wave-start-flash {
+    display: block !important;
+    border-width: 10px;
+    border-color: rgba(220, 50, 70, 0.7);
+    box-shadow: inset 0 0 20px rgba(220, 50, 70, 0.6),
+                inset 0 0 40px rgba(180, 30, 40, 0.4);
+    animation: flashRedBorderEffect 0.5s ease-out forwards; /* Durée réduite */
+}
+@keyframes flashRedBorderEffect {
+    0%   { opacity: 1; border-width: 12px; }
+    100% { opacity: 0; border-width: 0px; display: none; }
+}
+
+#gameControls { position: absolute; top: 10px; right: 10px; z-index: 50; display: block; }
+#gameControls .btn { min-width: auto; padding: 9px 18px; font-size: 12px; }
+
+/* Avoid overlap: leave space for pause button when build panel is visible */
+#buildPanel { top: 100px; right: 100px; }
+
+#gameScreenBorderEffect.build-mode-border {
+  display: block !important;
+  border-width: 10px;
+  border-color: rgba(0, 170, 255, 0.7);
+  box-shadow: inset 0 0 20px rgba(0, 170, 255, 0.5), inset 0 0 40px rgba(0, 120, 200, 0.4);
+  animation: pulseBlueBorder 1.4s infinite alternate;
+}
+
+#notificationContainer { position: fixed; bottom: 15px; right: 15px; z-index: 200; display: flex; flex-direction: column-reverse; align-items: flex-end; }
+.notification {
+    background: rgba(25, 30, 45, 0.96); border: 1px solid rgba(70, 90, 120, 0.4);
+    border-left-width: 3px; padding: 8px 12px; font-size: 11px; color: #e0e8f8;
+    border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); margin-top: 8px;
+    animation: slideInFadeOut 5s ease-in-out forwards;
+}
+.notification.info { border-left-color: #00aaff; }
+.notification.success { border-left-color: #00cc88; }
+.notification.warning { border-left-color: #ffc040; }
+
+.notification.error { border-left-color: #dd4455; }
+@keyframes slideInFadeOut { 0%{opacity:0;transform:translateX(100%);} 15%{opacity:1;transform:translateX(0);} 85%{opacity:1;transform:translateX(0);} 100%{opacity:0;transform:translateX(100%);} }
+
+.base-health-bar-container {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    height: 24px;
+    /* background-color: rgba(10,10,15,0.7); */ /* Couleur de fond initiale sera pour vie pleine */
+    background-color: #2a5237; /* Vert foncé pour vie pleine (fond du conteneur) */
+    border: 1px solid rgba(60, 80, 110, 0.7);
+    border-radius: 6px;
+    z-index: 15;
+    padding: 2px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    overflow: hidden;
+    transition: background-color 0.3s ease-in-out; /* Transition pour le fond du conteneur */
+}
+
+/* NOUVELLES CLASSES pour le FOND du CONTENEUR */
+.base-health-bar-container.medium-health-bg {
+    background-color: #664400; /* Orange/Marron foncé pour fond vie moyenne */
+}
+.base-health-bar-container.low-health-bg {
+    background-color: #551111; /* Rouge très foncé pour fond vie basse */
+}
+
+
+.base-health-bar-fill { /* La partie colorée qui se réduit */
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #00ddaa, #00aa88); /* Vert néon (plus clair que le fond du conteneur) */
+    border-radius: 4px;
+    transition: width 0.3s ease-in-out, background 0.3s ease-in-out;
+    position: absolute;
+    top: 2px; left: 2px;
+    height: calc(100% - 4px);
+}
+
+/* Classes pour la couleur du REMPLISSAGE (fill) */
+.base-health-bar-fill.medium-health-fill { /* Renommé pour clarté */
+    background: linear-gradient(90deg, #ffc040, #ffaa00); /* Orange/Jaune néon (plus clair que le fond du conteneur) */
+}
+.base-health-bar-fill.low-health-fill { /* Renommé pour clarté */
+    background: linear-gradient(90deg, #dd4455, #cc2233); /* Rouge néon */
+}
+
+.base-health-bar-text { /* Le texte qui reste centré */
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    font-family: 'Orbitron', monospace;
+    /* La couleur du texte est gérée par JavaScript */
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.7); /* Ombre légère pour détacher */
+    position: relative;
+    z-index: 1;
+}
+
+.boss-health-bar-container {
+    position: absolute;
+    top: 50px; /* En dessous de la barre de vie du noyau */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px; /* Un peu plus large que celle du noyau */
+    height: 28px; /* Un peu plus haute */
+    background-color: rgba(40, 10, 10, 0.8); /* Fond rouge sombre */
+    border: 1px solid rgba(180, 40, 40, 0.7);
+    border-radius: 6px;
+    z-index: 14; /* En dessous de la barre du noyau, mais au-dessus du jeu */
+    padding: 3px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    overflow: hidden;
+    display: none; /* Géré par JS */
+    flex-direction: column; /* Pour le nom au-dessus de la barre */
+    align-items: center; /* Centrer le nom et la barre */
+}
+
+.boss-name-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffb0b0; /* Rouge clair pour le nom */
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 3px #ff6060;
+}
+
+.boss-health-bar-fill {
+    width: 100%;
+    height: 12px; /* Hauteur de la barre de remplissage elle-même */
+    background: linear-gradient(90deg, #ff4466, #cc2233); /* Rouge néon */
+    border-radius: 3px;
+    transition: width 0.2s ease-out; /* Transition plus rapide pour les dégâts au boss */
+    position: relative; /* Changé de absolute */
+}
+
+.boss-health-bar-text { /* Texte du pourcentage du boss */
+    position: absolute; /* Superposé au fill */
+    top: 9px; /* Ajuster pour centrer verticalement sur la barre de 12px + padding du conteneur */
+    left: 0;
+    width: 100%;
+    height: 12px; /* Doit correspondre à la hauteur de la barre de remplissage */
+    line-height: 12px; /* Pour centrage vertical du texte */
+    text-align: center;
+    font-size: 9px;
+    font-weight: bold;
+    font-family: 'Orbitron', monospace;
+    color: #ffffff;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+    z-index: 1; /* Au-dessus du fill */
+}
+
+/* Panneau de construction */
+#buildPanel {
+    right: 18px;
+    top: 60px;
+    width: 200px;
+    display: none; /* Géré par JS */
+}
+
+.panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #00ddff;
+    text-align: center;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(60, 80, 110, 0.6);
+    text-transform: uppercase;
+}
+
+#buildItemsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.build-item {
+    display: flex;
+    align-items: center;
+    background: rgba(30, 40, 60, 0.7);
+    border: 1px solid rgba(80, 100, 130, 0.5);
+    border-radius: 5px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.build-item:hover {
+    background: rgba(40, 55, 80, 0.8);
+    border-color: #00c0ff;
+    transform: scale(1.03);
+}
+
+.build-item.selected-for-placement {
+    background: rgba(0, 221, 255, 0.15);
+    border-color: #00ddff;
+    box-shadow: 0 0 8px rgba(0, 221, 255, 0.5);
+}
+
+.build-item.cannot-afford {
+    opacity: 0.5;
+    cursor: not-allowed;
+    border-color: rgba(150, 50, 50, 0.5);
+}
+
+.build-item.cannot-afford:hover {
+    transform: none;
+    background: rgba(30, 40, 60, 0.7);
+    border-color: rgba(150, 50, 50, 0.5);
+}
+
+.build-item-icon {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    margin-right: 10px;
+    /* Icône à ajouter via JS ou CSS */
+}
+
+.build-item-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.build-item-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: bold;
+    color: #c0d8ff;
+}
+
+.build-item-cost {
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffc040;
+}
+
+/* Title on home center + transition to menu target */
+#gameTitle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 102;
+  transition: transform 1600ms cubic-bezier(.22,1,.36,1), top 1600ms cubic-bezier(.22,1,.36,1), opacity 400ms ease-out;
+}
